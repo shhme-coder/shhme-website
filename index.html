@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHHME</title>
+    <title>SHHME – Warsaw selecta &amp; producer</title>
+    <meta name="description" content="SHHME (Szymon Ablewski) – Warsaw-based selecta & producer. Global bass: UK dubstep, grime, gqom, Latin club, baile funk, bubbling. FRONT / BASSFACE / BRBCK.">
+    <link rel="canonical" href="https://shhme.website/">
+    <meta name="theme-color" content="#050505">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://shhme.website/">
+    <meta property="og:title" content="SHHME – Warsaw selecta &amp; producer">
+    <meta property="og:description" content="SHHME (Szymon Ablewski) – Warsaw-based selecta & producer. Global bass: UK dubstep, grime, gqom, Latin club, baile funk, bubbling. FRONT / BASSFACE / BRBCK.">
+    <meta property="og:image" content="https://shhme.website/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="shhme.webp" type="image/webp">
     <style>
         /* ==================== CSS STYLES ==================== */
         * {
@@ -121,6 +136,7 @@
             width: 140px; 
             height: 100%; 
         }
+        .header-img picture { display: block; width: 100%; height: 100%; }
         .header-img img {
             width: 100%;
             height: 100%;
@@ -237,6 +253,15 @@
             background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
         }
 
+        /* --- INLINE PLAYERS --- */
+        .track-item { flex-wrap: wrap; }
+        .track-item .track-info { flex: 1 1 0; min-width: 0; }
+        .player { flex-basis: 100%; margin-top: 10px; border: 1px solid var(--accent-color); background: #000; }
+        .player iframe { display: block; width: 100%; border: 0; }
+        .player.yt iframe { aspect-ratio: 16 / 9; height: auto; }
+        .play-btn.open { background-color: var(--accent-color); color: #000; }
+        .player-ext { display: block; font-size: 0.7rem; padding: 4px 8px; text-align: right; border-top: 1px solid #333; }
+
         /* MOBILE FIX */
         @media (max-width: 600px) {
             .header-flex { flex-direction: column; height: auto; } 
@@ -245,6 +270,7 @@
             h1 { font-size: 2rem; padding: 20px 0; }
             .container { padding: 15px; margin: 5px; }
             #video-color { -webkit-mask-image: none; mask-image: none; opacity: 0.2; }
+            #bio p { text-align: left; -webkit-hyphens: none; hyphens: none; }
         }
     </style>
 </head>
@@ -256,10 +282,12 @@
     </audio>
 
     <script>
-        document.addEventListener('click', function() {
-            var audio = document.getElementById('bg-audio');
-            audio.play();
-        }, { once: true }); 
+        function startBgAudio(e) {
+            if (e.target.closest('.play-btn, .player')) return;   /* don't start bg loop when opening a player */
+            document.removeEventListener('click', startBgAudio);
+            if (!document.querySelector('.player')) document.getElementById('bg-audio').play();
+        }
+        document.addEventListener('click', startBgAudio);
 
         document.addEventListener('DOMContentLoaded', () => {
             const videoGray = document.getElementById('video-gray');
@@ -313,7 +341,10 @@
                 <p class="subtitle">SZYMON ABLEWSKI</p>
             </div>
             <div class="header-img">
-                <img src="shhme.jpg" alt="SHHME PROFILE">
+                <picture>
+                    <source srcset="shhme.webp" type="image/webp">
+                    <img src="shhme.jpg" alt="SHHME behind the decks" width="1600" height="1067" decoding="async">
+                </picture>
             </div>
         </header>
 
@@ -342,19 +373,19 @@
                     <div class="track-info">
                         <span class="track-title">>> Dizzee Rascal - Sirens [SHHME EDIT]</span>
                     </div>
-                    <a href="https://soundcloud.com/shhme/sirens" target="_blank" class="play-btn">PLAY</a>
+                    <a href="https://soundcloud.com/shhme/sirens" target="_blank" rel="noopener" class="play-btn">PLAY</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME x CALETTI - IN LOVE</span>
                     </div>
-                    <a href="https://open.spotify.com/track/5nPojlTxhZQ5VQjUSru6jD" target="_blank" class="play-btn">PLAY</a>
+                    <a href="https://open.spotify.com/track/5nPojlTxhZQ5VQjUSru6jD" target="_blank" rel="noopener" class="play-btn">PLAY</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME - SLAUGHTERHOUSE</span>
                     </div>
-                    <a href="https://youtu.be/b6cxb9qxhPY" target="_blank" class="play-btn">PLAY</a>
+                    <a href="https://youtu.be/b6cxb9qxhPY" target="_blank" rel="noopener" class="play-btn">PLAY</a>
                 </div>
             </div>
         </section>
@@ -367,70 +398,70 @@
                         <span class="track-title">>> SHHME - 56HZ MUSIC LAB - Contest Set - 28/11/2026</span>
                         <span class="track-loc">WHERE: SOUNDCLOUD</span>
                     </div>
-                    <a href="https://soundcloud.com/shhme/shhme-56-hz-music-lab-contest" target="_blank" class="play-btn">LISTEN</a>
+                    <a href="https://soundcloud.com/shhme/shhme-56-hz-music-lab-contest" target="_blank" rel="noopener" class="play-btn">LISTEN</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME - SMOLNA LIVE - 11/06/2026</span>
                         <span class="track-loc">WHERE: SMOLNA</span>
                     </div>
-                    <a href="https://youtu.be/keE50wiky98?list=RDkeE50wiky98" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://youtu.be/keE50wiky98?list=RDkeE50wiky98" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME FRESH FACES – Contest Set - 25/05/2026</span>
                         <span class="track-loc">WHERE: SOUNDCLOUD</span>
                     </div>
-                    <a href="https://soundcloud.com/shhme/fresh-faces-powered-by-varta" target="_blank" class="play-btn">LISTEN</a>
+                    <a href="https://soundcloud.com/shhme/fresh-faces-powered-by-varta" target="_blank" rel="noopener" class="play-btn">LISTEN</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME @ MANDEM BASS CUP - 21/03/2026</span>
                         <span class="track-loc">WHERE: PIZZAIOLO PAWILONY</span>
                     </div>
-                    <a href="https://youtu.be/rUulsHoi80k" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://youtu.be/rUulsHoi80k" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME - [PROMO_MIX] - 15/02/2026</span>
                         <span class="track-loc">WHERE: SOUNDCLOUD</span>
                     </div>
-                    <a href="https://soundcloud.com/shhme/shhme-promo_mix" target="_blank" class="play-btn">LISTEN</a>
+                    <a href="https://soundcloud.com/shhme/shhme-promo_mix" target="_blank" rel="noopener" class="play-btn">LISTEN</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME FACE2FACE LONG W @FRONT - 27/12/2025</span>
                         <span class="track-loc">WHERE: ŚLINA</span>
                     </div>
-                    <a href="https://youtu.be/4G4YiuS75j0" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://youtu.be/4G4YiuS75j0" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME B2B LONG W @ FRONT - 22/11/2025</span>
                         <span class="track-loc">WHERE: PIZZAIOLO PAWILONY</span>
                     </div>
-                    <a href="https://www.youtube.com/watch?v=mk6qBMvZ3b4&t=306s" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://www.youtube.com/watch?v=mk6qBMvZ3b4&t=306s" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> BASEMENT GRIME SET W/ 10 MCS - 28/06/2025</span>
                         <span class="track-loc">WHERE: CBB STUDIO</span>
                     </div>
-                    <a href="https://www.youtube.com/watch?v=cg44qXvk6mk&t=15s" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://www.youtube.com/watch?v=cg44qXvk6mk&t=15s" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> RADIO SET WITH BRBCK MCS - 25/04/2025</span>
                         <span class="track-loc">WHERE: RADIO ŁÓDŹ</span>
                     </div>
-                    <a href="https://youtu.be/loUQNe-946Y?t=487" target="_blank" class="play-btn">WATCH</a>
+                    <a href="https://youtu.be/loUQNe-946Y?t=487" target="_blank" rel="noopener" class="play-btn">WATCH</a>
                 </div>
                 <div class="track-item">
                     <div class="track-info">
                         <span class="track-title">>> SHHME X ŚLINA - 21/08/2024</span>
                         <span class="track-loc">WHERE: SOUNDCLOUD</span>
                     </div>
-                    <a href="https://soundcloud.com/shhme/shhme-x-slina-x-libacja" target="_blank" class="play-btn">LISTEN</a>
+                    <a href="https://soundcloud.com/shhme/shhme-x-slina-x-libacja" target="_blank" rel="noopener" class="play-btn">LISTEN</a>
                 </div>
             </div>
         </section>
@@ -438,7 +469,7 @@
         <hr>
 
         <footer>
-            <a href="https://drive.google.com/drive/folders/1X5wPiUGqI-GRHANprkltXvQcmhtYpoSi?usp=sharing" target="_blank" class="label-connect">
+            <a href="https://drive.google.com/drive/folders/1X5wPiUGqI-GRHANprkltXvQcmhtYpoSi?usp=sharing" target="_blank" rel="noopener" class="label-connect">
                 <div class="label">[PRESSPACK]</div>
             </a>
             <a href="mailto:eshahaeme@gmail.com" class="label-connect">
@@ -446,16 +477,69 @@
             </a>
             
             <ul class="links">
-                <li><a href="https://www.instagram.com/shhme__/" target="_blank">INSTAGRAM</a></li>
-                <li><a href="https://www.youtube.com/@eshahaeme" target="_blank">YOUTUBE</a></li>
-                <li><a href="https://soundcloud.com/shhme" target="_blank">SOUNDCLOUD</a></li>
-                <li><a href="https://shhme.bandcamp.com/" target="_blank">BANDCAMP</a></li>
-                <li><a href="https://open.spotify.com/artist/3vit6iTVLVpsRePdVCQ3Cl" target="_blank">SPOTIFY</a></li>
+                <li><a href="https://www.instagram.com/shhme__/" target="_blank" rel="noopener">INSTAGRAM</a></li>
+                <li><a href="https://www.youtube.com/@eshahaeme" target="_blank" rel="noopener">YOUTUBE</a></li>
+                <li><a href="https://soundcloud.com/shhme" target="_blank" rel="noopener">SOUNDCLOUD</a></li>
+                <li><a href="https://shhme.bandcamp.com/" target="_blank" rel="noopener">BANDCAMP</a></li>
+                <li><a href="https://open.spotify.com/artist/3vit6iTVLVpsRePdVCQ3Cl" target="_blank" rel="noopener">SPOTIFY</a></li>
             </ul>
             <br>
             <div class="copyright">© 2026 SHHME. ALL RIGHTS RESERVED.</div>
         </footer>
     </div>
+
+    <script>
+        /* INLINE PLAYERS: PLAY/LISTEN/WATCH opens the player under the track instead of leaving the site */
+        (function () {
+            function embedFor(href) {
+                var u; try { u = new URL(href); } catch (e) { return null; }
+                var host = u.hostname.replace('www.', '');
+                if (host === 'soundcloud.com') {
+                    return { cls: 'sc', h: 166, src: 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(u.origin + u.pathname) +
+                        '&color=%23d03f3f&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&visual=false' };
+                }
+                if (host === 'youtu.be' || host === 'youtube.com') {
+                    var id = host === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v');
+                    var t = parseInt(u.searchParams.get('t') || '0', 10);
+                    return { cls: 'yt', src: 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0' + (t ? '&start=' + t : '') };
+                }
+                if (host === 'open.spotify.com') {
+                    return { cls: 'sp', h: 152, src: 'https://open.spotify.com/embed' + u.pathname + '?theme=0' };
+                }
+                return null;
+            }
+            document.querySelectorAll('.track-item .play-btn').forEach(function (btn) {
+                var label = btn.textContent;
+                btn.addEventListener('click', function (e) {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey) return;   /* allow "open in new tab" */
+                    var em = embedFor(btn.href);
+                    if (!em) return;
+                    e.preventDefault();
+                    var item = btn.closest('.track-item');
+                    var open = item.querySelector('.player');
+                    if (open) { open.remove(); btn.classList.remove('open'); btn.textContent = label; return; }
+                    var bg = document.getElementById('bg-audio');
+                    if (bg) { bg.pause(); }                            /* stop background loop */
+                    var box = document.createElement('div');
+                    box.className = 'player ' + em.cls;
+                    var f = document.createElement('iframe');
+                    f.src = em.src;
+                    if (em.h) f.height = em.h;
+                    f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+                    f.allowFullscreen = true;
+                    f.loading = 'lazy';
+                    f.title = item.querySelector('.track-title').textContent;
+                    box.appendChild(f);
+                    var ext = document.createElement('a');
+                    ext.className = 'player-ext'; ext.href = btn.href; ext.target = '_blank'; ext.rel = 'noopener';
+                    ext.textContent = 'OPEN ON ' + (em.cls === 'sc' ? 'SOUNDCLOUD' : em.cls === 'yt' ? 'YOUTUBE' : 'SPOTIFY') + ' ↗';
+                    box.appendChild(ext);
+                    item.appendChild(box);
+                    btn.classList.add('open'); btn.textContent = 'CLOSE';
+                });
+            });
+        })();
+    </script>
 
 </body>
 </html>
