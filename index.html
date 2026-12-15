@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHHME</title>
+    <style>
+        /* ==================== CSS STYLES ==================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        :root {
+            --text-color: #91f0f3;   /* Seledyn/Błękit */
+            --accent-color: #d03f3f; /* Czerwień */
+            --bg-color: #050505;
+            --panel-bg: rgba(0, 0, 0, 0.94); 
+            --x: 50vw;
+            --y: 50vh;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px; 
+            line-height: 1.4; 
+            overflow-x: hidden; 
+            padding: 20px;
+            cursor: crosshair;
+        }
+
+        /* --- VIDEO BACKGROUND --- */
+        .video-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -10;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-video-layer {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 100%; min-height: 100%;
+            width: auto; height: auto;
+            object-fit: cover;
+        }
+        #video-gray {
+            filter: grayscale(100%) blur(4px) contrast(1.4) brightness(0.3);
+            z-index: 1;
+        }
+        #video-color {
+            z-index: 2;
+            filter: contrast(1.2) brightness(0.9);
+            -webkit-mask-image: radial-gradient(circle 500px at var(--x) var(--y), black 15%, transparent 70%);
+            mask-image: radial-gradient(circle 500px at var(--x) var(--y), black 15%, transparent 70%);
+        }
+
+        /* --- CONTAINER --- */
+        .container {
+            max-width: 680px; 
+            margin: 0 auto;
+            border: 1px solid var(--accent-color);
+            padding: 25px 30px; 
+            background-color: var(--panel-bg);
+            box-shadow: 10px 10px 0px rgba(208, 63, 63, 0.2);
+            position: relative;
+            z-index: 5; 
+        }
+
+        /* --- HEADER FLEX --- */
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch; 
+            gap: 15px; 
+            margin-bottom: 25px; 
+            height: 140px; 
+        }
+        .header-text-group {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1; 
+            gap: 5px; 
+        }
+        h1 {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--text-color);
+            color: #000;
+            border: 1px solid var(--text-color);
+            flex-grow: 1; 
+            width: 100%;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            font-size: 2.5rem; 
+            text-transform: uppercase;
+            font-weight: bold;
+            line-height: 1;
+            margin: 0;
+            box-shadow: none;
+            letter-spacing: 2px;
+        }
+        .subtitle {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            background: var(--accent-color);
+            color: #000; 
+            width: 100%;
+            height: 35px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin: 0;
+            box-shadow: none;
+        }
+        .header-img {
+            flex-shrink: 0; 
+            width: 140px; 
+            height: 100%; 
+        }
+        .header-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 1px solid var(--accent-color);
+            filter: grayscale(100%) contrast(1.2);
+            display: block;
+        }
+        .header-img img:hover {
+            filter: none;
+            border-color: var(--text-color);
+        }
+
+        p {
+            font-weight: 500;
+            text-shadow: none;
+            letter-spacing: 0.3px;
+            margin-bottom: 0;
+        }
+
+        hr {
+            border: 0;
+            border-bottom: 1px dashed var(--accent-color);
+            opacity: 0.6;
+            margin: 20px 0; 
+        }
+
+        #bio { margin-bottom: 30px; }
+        #bio p {
+            text-align: justify;
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            hyphens: auto;
+        }
+        #tracks { margin-bottom: 35px; }
+
+        .label {
+            border: 1px solid var(--accent-color);
+            background-color: #000;
+            color: var(--text-color);
+            display: inline-block;
+            padding: 2px 6px;
+            font-weight: bold;
+            margin-bottom: 8px; 
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            box-shadow: 2px 2px 0px var(--accent-color);
+        }
+
+        a.label-connect { text-decoration: none; cursor: pointer; transition: all 0.2s; margin: 0 5px; }
+        a.label-connect:hover .label {
+            background-color: var(--accent-color); color: #000; box-shadow: none; transform: translate(2px, 2px);
+        }
+
+        a { color: var(--text-color); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.2s; }
+        a:hover { background-color: var(--accent-color); color: #000; box-shadow: 0 0 15px var(--accent-color); }
+
+        /* --- MARQUEE --- */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 1px solid var(--accent-color);
+            border-bottom: 1px solid var(--accent-color);
+            padding: 8px 0; 
+            background: rgba(208, 63, 63, 0.1);
+            position: relative;
+        }
+        .marquee-track {
+            display: flex;
+            width: max-content;
+            animation: scroll-left 360s linear infinite; 
+        }
+        .marquee-content {
+            padding-right: 0; 
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        @keyframes scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); } 
+        }
+
+        /* TRACK LIST - COMPACT */
+        .track-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #333;
+        }
+        .track-info { display: flex; flex-direction: column; gap: 2px; }
+        .track-title { font-weight: bold; font-size: 1rem; }
+        .track-loc { font-size: 0.75rem; opacity: 0.9; font-family: monospace; color: var(--accent-color); }
+
+        .play-btn {
+            border: 1px solid var(--accent-color); color: var(--text-color); padding: 4px 12px; font-size: 0.8rem; margin-left: 15px; white-space: nowrap;
+        }
+        .play-btn:hover { cursor: pointer; background-color: var(--accent-color); color: #000; }
+
+        .highlight { border: 1px solid var(--accent-color); padding: 15px; margin-bottom: 15px; background: rgba(145, 240, 243, 0.03); }
+        .highlight .track-item:first-child { padding-top: 0; }
+        .highlight .track-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+        /* FOOTER */
+        footer { text-align: center; margin-top: 25px; }
+        .links { list-style: none; display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 15px; }
+        .links li a { font-size: 0.9rem; font-weight: bold; }
+        .copyright { font-size: 0.7rem; opacity: 0.6; margin-top: 25px; text-align: center; }
+
+        /* FX */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.5));
+            background-size: 100% 4px; pointer-events: none; z-index: 10; opacity: 0.6; 
+        }
+        .noise {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.05; pointer-events: none; z-index: 9;
+            background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* MOBILE FIX */
+        @media (max-width: 600px) {
+            .header-flex { flex-direction: column; height: auto; } 
+            .header-text-group { width: 100%; margin-bottom: 10px; }
+            .header-img { width: 100%; height: 200px; } 
+            h1 { font-size: 2rem; padding: 20px 0; }
+            .container { padding: 15px; margin: 5px; }
+            #video-color { -webkit-mask-image: none; mask-image: none; opacity: 0.2; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio autoplay loop id="bg-audio">
+        <source src="audio.mp3" type="audio/mp3">
+        <source src="audio.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        document.addEventListener('click', function() {
+            var audio = document.getElementById('bg-audio');
+            audio.play();
+        }, { once: true }); 
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoGray = document.getElementById('video-gray');
+            const videoColor = document.getElementById('video-color');
+
+            window.addEventListener('mousemove', (e) => {
+                const x = e.clientX;
+                const y = e.clientY;
+                document.documentElement.style.setProperty('--x', x + 'px');
+                document.documentElement.style.setProperty('--y', y + 'px');
+            });
+
+            const syncVideos = () => {
+                if (Math.abs(videoGray.currentTime - videoColor.currentTime) > 0.1) {
+                    videoColor.currentTime = videoGray.currentTime;
+                }
+                requestAnimationFrame(syncVideos);
+            };
+            
+            videoGray.addEventListener('play', () => {
+                videoColor.play();
+                syncVideos();
+            });
+            
+            videoGray.addEventListener('pause', () => videoColor.pause());
+            
+            setTimeout(() => {
+                if(videoGray.currentTime > 0 && videoColor.paused) {
+                    videoColor.play();
+                }
+            }, 500);
+        });
+    </script>
+
+    <div class="video-container">
+        <video autoplay muted loop playsinline id="video-gray" class="bg-video-layer">
+            <source src="bg.mp4" type="video/mp4">
+        </video>
+        <video muted loop playsinline id="video-color" class="bg-video-layer">
+            <source src="bg.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="scanlines"></div>
+    <div class="noise"></div>
+
+    <div class="container">
+        <header class="header-flex">
+            <div class="header-text-group">
+                <h1 class="glitch" data-text="SHHME">SHHME</h1>
+                <p class="subtitle">SZYMON ABLEWSKI</p>
+            </div>
+            <div class="header-img">
+                <img src="shhme.jpg" alt="SHHME PROFILE">
+            </div>
+        </header>
+
+        <hr>
+
+        <div class="marquee-container">
+            <div class="marquee-track">
+                <span class="marquee-content">// SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE </span>
+                <span class="marquee-content">// SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE // SELECTA // PRODUCER // FRONT & BRBCK CREW MEMBER // MULTI-GENRE // NO BOUNDARIES // PURE STYLE </span>
+            </div>
+        </div>
+
+        <hr>
+
+        <section id="bio">
+            <div class="label">[WHO_TF_IS_IT?]</div>
+            <p lang="en">
+                Warsaw-based selector and emerging producer navigating a wide spectrum of global bass: from UK dubstep and grime, through African gqom, to Latin club, baile funk, and bubbling. For the past 3 years, he has been promoting underground bass events under the FRONT and BASSFACE imprints. Expect high-energy sets—whether playing solo or backed by live MCs.
+            </p>
+        </section>
+
+        <section id="tracks">
+            <div class="label">[PRODUCTIONS]</div>
+            <div class="track-list highlight">
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> Dizzee Rascal - Sirens [SHHME EDIT]</span>
+                    </div>
+                    <a href="https://soundcloud.com/shhme/sirens" target="_blank" class="play-btn">PLAY</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME x CALETTI - IN LOVE</span>
+                    </div>
+                    <a href="https://open.spotify.com/track/5nPojlTxhZQ5VQjUSru6jD" target="_blank" class="play-btn">PLAY</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME - SLAUGHTERHOUSE</span>
+                    </div>
+                    <a href="https://youtu.be/b6cxb9qxhPY" target="_blank" class="play-btn">PLAY</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="sets">
+            <div class="label">[LATEST_SETS]</div>
+            <div class="track-list">
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME - 56HZ MUSIC LAB - Contest Set - 28/11/2026</span>
+                        <span class="track-loc">WHERE: SOUNDCLOUD</span>
+                    </div>
+                    <a href="https://soundcloud.com/shhme/shhme-56-hz-music-lab-contest" target="_blank" class="play-btn">LISTEN</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME - SMOLNA LIVE - 11/06/2026</span>
+                        <span class="track-loc">WHERE: SMOLNA</span>
+                    </div>
+                    <a href="https://youtu.be/keE50wiky98?list=RDkeE50wiky98" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME FRESH FACES – Contest Set - 25/05/2026</span>
+                        <span class="track-loc">WHERE: SOUNDCLOUD</span>
+                    </div>
+                    <a href="https://soundcloud.com/shhme/fresh-faces-powered-by-varta" target="_blank" class="play-btn">LISTEN</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME @ MANDEM BASS CUP - 21/03/2026</span>
+                        <span class="track-loc">WHERE: PIZZAIOLO PAWILONY</span>
+                    </div>
+                    <a href="https://youtu.be/rUulsHoi80k" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME - [PROMO_MIX] - 15/02/2026</span>
+                        <span class="track-loc">WHERE: SOUNDCLOUD</span>
+                    </div>
+                    <a href="https://soundcloud.com/shhme/shhme-promo_mix" target="_blank" class="play-btn">LISTEN</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME FACE2FACE LONG W @FRONT - 27/12/2025</span>
+                        <span class="track-loc">WHERE: ŚLINA</span>
+                    </div>
+                    <a href="https://youtu.be/4G4YiuS75j0" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME B2B LONG W @ FRONT - 22/11/2025</span>
+                        <span class="track-loc">WHERE: PIZZAIOLO PAWILONY</span>
+                    </div>
+                    <a href="https://www.youtube.com/watch?v=mk6qBMvZ3b4&t=306s" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> BASEMENT GRIME SET W/ 10 MCS - 28/06/2025</span>
+                        <span class="track-loc">WHERE: CBB STUDIO</span>
+                    </div>
+                    <a href="https://www.youtube.com/watch?v=cg44qXvk6mk&t=15s" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> RADIO SET WITH BRBCK MCS - 25/04/2025</span>
+                        <span class="track-loc">WHERE: RADIO ŁÓDŹ</span>
+                    </div>
+                    <a href="https://youtu.be/loUQNe-946Y?t=487" target="_blank" class="play-btn">WATCH</a>
+                </div>
+                <div class="track-item">
+                    <div class="track-info">
+                        <span class="track-title">>> SHHME X ŚLINA - 21/08/2024</span>
+                        <span class="track-loc">WHERE: SOUNDCLOUD</span>
+                    </div>
+                    <a href="https://soundcloud.com/shhme/shhme-x-slina-x-libacja" target="_blank" class="play-btn">LISTEN</a>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <footer>
+            <a href="https://drive.google.com/drive/folders/1X5wPiUGqI-GRHANprkltXvQcmhtYpoSi?usp=sharing" target="_blank" class="label-connect">
+                <div class="label">[PRESSPACK]</div>
+            </a>
+            <a href="mailto:eshahaeme@gmail.com" class="label-connect">
+                <div class="label">[CONNECT]</div>
+            </a>
+            
+            <ul class="links">
+                <li><a href="https://www.instagram.com/shhme__/" target="_blank">INSTAGRAM</a></li>
+                <li><a href="https://www.youtube.com/@eshahaeme" target="_blank">YOUTUBE</a></li>
+                <li><a href="https://soundcloud.com/shhme" target="_blank">SOUNDCLOUD</a></li>
+                <li><a href="https://shhme.bandcamp.com/" target="_blank">BANDCAMP</a></li>
+                <li><a href="https://open.spotify.com/artist/3vit6iTVLVpsRePdVCQ3Cl" target="_blank">SPOTIFY</a></li>
+            </ul>
+            <br>
+            <div class="copyright">© 2026 SHHME. ALL RIGHTS RESERVED.</div>
+        </footer>
+    </div>
+
+</body>
+</html>
